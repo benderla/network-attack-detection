@@ -24,7 +24,7 @@ Use a single domain context. See `docs/agents/domain.md`.
 - Keep changes small. Run relevant checks and report exact commands and outcomes. Never claim unrun checks passed.
 - Keep secrets and sensitive data out of issues, logs, and commits.
 
-Validate the inference API through `tests/test_api.py` and review the model card and architecture docs. Check the actual CI location before claiming checks ran. The existing basic test alone provides little behavioral coverage.
+`tests/test_api.py` checks the health endpoint. Add separate inference behavior tests when changing inference, and review the model card and architecture docs. Check the actual CI location before claiming checks ran. The existing basic test alone provides little behavioral coverage.
 
 ## Skill source
 
