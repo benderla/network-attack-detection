@@ -24,8 +24,13 @@ Use a single domain context. See `docs/agents/domain.md`.
 - Keep changes small. Run relevant checks and report exact commands and outcomes. Never claim unrun checks passed.
 - Keep secrets and sensitive data out of issues, logs, and commits.
 
-`tests/test_api.py` checks the health endpoint. Add separate inference behavior tests when changing inference, and review the model card and architecture docs. Check the actual CI location before claiming checks ran. The existing basic test alone provides little behavioral coverage.
+`tests/test_api.py` checks liveness. `tests/test_inference.py` covers model readiness, scoring, training validation and invalid inputs. Review the model card and architecture docs when changing the serving schema. Verify the CI run for the exact commit.
 
 ## Skill source
 
 See `docs/agents/pocock-source.md` for the pinned upstream revision and installation scope.
+
+## Closeout
+
+- Reference the issue in the PR without auto-closing it when main verification is required.
+- Close the issue after the main checks pass. Record the exact commit and run link.

@@ -8,3 +8,6 @@ artifacts
 docs
 data/
 .env
+
+models/
+*.joblib

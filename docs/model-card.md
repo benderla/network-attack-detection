@@ -1,3 +1,5 @@
+> Scope note: this card describes a historical 78-feature experiment. The API serves a separate two-feature artifact. The metrics below have not been verified for that artifact.
+
 # Model Card — Network Anomaly Detection Model
 
 ## Model Overview

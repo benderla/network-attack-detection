@@ -1,0 +1,16 @@
+{
+  "revision": "558baad362af1352fb24c7998d758ba15ed8d581",
+  "files": {
+    ".agents/skills/POCOCK-LICENSE.md": "f1dd2c09108dde1a5f56097cee8461b3ea834499",
+    ".agents/skills/ask-matt/PHASE-BOUNDARIES.md": "fb58ef9febcfd558cdb4517e370f19034869ba26",
+    ".agents/skills/ask-matt/SKILL.md": "91909d289505502c7a1ab9d0738be651a9897f54",
+    ".agents/skills/code-review/SKILL.md": "fff8fcd6ef95b61c3d7deaa2b6d65b5be1a71ef5",
+    ".agents/skills/diagnosing-bugs/SKILL.md": "d039541ddd1c46e6ddbd662fe99d49b686fc5e12",
+    ".agents/skills/implement/SKILL.md": "ea1acc82d956cbb24b6425ceeb7b11eaf91ffb31",
+    ".agents/skills/pr/SKILL.md": "84dd4fb2f068e9f6282690235d20dd505b418119",
+    ".agents/skills/retro/SKILL.md": "9b22ff709f52cb435371bf75dfafca6fd4d1220d",
+    ".agents/skills/tdd/SKILL.md": "2b63efb42ec0ed6884b33a2e4e0bf9eb3383a1dd",
+    ".agents/skills/tdd/mocking.md": "71cbfee674d93244ce81d1830b930ca9a69200bd",
+    ".agents/skills/tdd/tests.md": "7ab86479f925a1f9e8ba680af33cb3b12e015381"
+  }
+}
