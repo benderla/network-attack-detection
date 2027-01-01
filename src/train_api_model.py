@@ -1,5 +1,4 @@
 import argparse
-import hashlib
 import os
 import tempfile
 from pathlib import Path
@@ -10,11 +9,13 @@ import pandas as pd
 import sklearn
 from sklearn.ensemble import IsolationForest
 
+from src.data_snapshot import snapshot
 from src.model_store import FEATURES, SCHEMA_VERSION
 
 
 def train_and_save(data_path, output_path):
-    data = pd.read_csv(data_path)
+    with snapshot(data_path) as (data_file, data_hash):
+        data = pd.read_csv(data_file)
     data.columns = data.columns.str.strip()
     if "Label" in data:
         data = data.loc[data["Label"] == "BENIGN"]
@@ -27,8 +28,6 @@ def train_and_save(data_path, output_path):
     if (values > np.finfo(np.float32).max).any():
         raise ValueError("Training features exceed the supported range")
     model = IsolationForest(random_state=42).fit(features)
-    with open(data_path, "rb") as source:
-        data_hash = hashlib.file_digest(source, "sha256").hexdigest()
     bundle = {
         "schema_version": SCHEMA_VERSION,
         "features": list(FEATURES),
