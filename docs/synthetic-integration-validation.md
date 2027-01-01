@@ -4,7 +4,7 @@ This demo trains a trusted two-feature model on synthetic benign flows, scores s
 
 ## Run
 
-Use Python 3.12. Install `requirements.txt` in one virtual environment. Check out [ML Model Monitoring](https://github.com/benderla/ml-model-monitoring) at `a2a50014f85595cf068c3f148d9e415def326f0f` and install its `requirements-ci.txt` in a second virtual environment.
+Use Python 3.12. Install `requirements.txt` in one virtual environment. Check out [ML Model Monitoring](https://github.com/benderla/ml-model-monitoring) at `ccd017bc9918e1649f0baf40eaa26e468a7a0f01` and install its `requirements-ci.txt` in a second virtual environment.
 
 ```bash
 python -m scripts.run_validation_demo --monitoring-repo /path/to/monitoring --monitor-python /path/to/monitor-venv/bin/python --output validation-report.json
