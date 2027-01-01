@@ -57,12 +57,14 @@ below is illustrative and needs operator approval before use.
 
 ```bash
 python -m scripts.calibrate_threshold --trusted-model /path/to/trusted.joblib --data /path/to/calibration.csv --target-fpr 0.05 --output candidate.json
-python -m scripts.evaluate_holdout --trusted-model /path/to/trusted.joblib --data /path/to/holdout.csv --positive-label ATTACK --calibration-report candidate.json --output holdout-report.json
+python -m scripts.evaluate_holdout --trusted-model /path/to/trusted.joblib --data /path/to/holdout.csv --positive-label ATTACK --calibration-report candidate.json --calibration-data /path/to/calibration.csv --output holdout-report.json
 ```
 
 Calibration reports the observed fraction below the threshold. Ties can
-change that fraction. The holdout command checks the model hash and rejects
-an identical training or calibration file. Reports do not prove that the
+change that fraction. The holdout command recomputes the candidate from the supplied calibration
+file, checks the report against the model and rejects an identical training
+or calibration file. The manual `--threshold` path marks provenance as
+unverified. Reports do not prove that the
 samples are independent. The candidate is not a production approval.
 
 Proposed decision owners are Data Engineering for provenance and split
