@@ -10,8 +10,10 @@ Use Python 3.12. Install `requirements.txt` in one virtual environment. Check ou
 python -m scripts.run_validation_demo --monitoring-repo /path/to/monitoring --monitor-python /path/to/monitor-venv/bin/python --output validation-report.json
 ```
 
-CI performs these steps and saves the JSON report as an artifact. The report includes confusion counts, precision, recall, false-positive rate, drift output, revisions and test-client p95 timing. A negative score is flagged. Undefined rates are null.
+CI performs these steps and saves the JSON report as an artifact. The report includes confusion counts, precision, recall, false-positive rate, drift output, revisions and test-client p95 timing. A score below the fifth-percentile threshold from a separate benign calibration set is flagged. Undefined rates are null.
 
 ## Limits
+
+The default zero threshold produced too many false positives in the first CI run. Calibration uses separate data and keeps the evaluation gates unchanged.
 
 The data is generated with a fixed seed. The CI gate expects drift, recall of at least 0.8 and a false-positive rate no higher than 0.25 for this synthetic scenario. These are demonstration checks. Test-client timing includes local request overhead and does not measure deployed latency. Real performance requires representative held-out labels, a deployed load test and an approved monitoring policy. No production data or service is used.
