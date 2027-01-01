@@ -1,0 +1,43 @@
+name: Synthetic integration validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: benderla/ml-model-monitoring
+          ref: 4fc084594118cb94547ffc10bc613661ba8f6ac1
+          path: .integration/monitoring
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install separate environments
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          .venv/bin/python -m pip check
+          python -m venv "$RUNNER_TEMP/monitor-venv"
+          "$RUNNER_TEMP/monitor-venv/bin/python" -m pip install -r .integration/monitoring/requirements-ci.txt
+          "$RUNNER_TEMP/monitor-venv/bin/python" -m pip check
+      - name: Run synthetic integration
+        run: |
+          .venv/bin/python -m scripts.run_validation_demo --monitoring-repo .integration/monitoring --monitor-python "$RUNNER_TEMP/monitor-venv/bin/python" --output validation-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: synthetic-validation-report
+          path: validation-report.json
+          if-no-files-found: warn
