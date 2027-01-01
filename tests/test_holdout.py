@@ -55,6 +55,29 @@ class HoldoutTests(unittest.TestCase):
             model = root / "model.joblib"
             train_and_save(training, model)
             holdout = root / "holdout.csv"
-            holdout.write_text("Flow Duration, Flow Duration,Flow Packets/s,Label\n1,2,3,BENIGN\n4,5,6,ATTACK\n")
+            holdout.write_text("Flow Duration,Flow Duration,Flow Packets/s,Label\n1,2,3,BENIGN\n4,5,6,ATTACK\n")
             with self.assertRaisesRegex(ValueError, "unique column"):
                 evaluate(model, holdout, "ATTACK", 0.0)
+
+    def test_training_hash_matches_bytes_used_for_fit(self):
+        import hashlib
+        from unittest.mock import patch
+        import joblib
+        import pandas as pd
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            training = root / "train.csv"
+            original = b"Flow Duration,Flow Packets/s,Label\n1,2,BENIGN\n2,3,BENIGN\n"
+            training.write_bytes(original)
+            model = root / "model.joblib"
+            read_csv = pd.read_csv
+
+            def replace_after_read(source, *args, **kwargs):
+                frame = read_csv(source, *args, **kwargs)
+                training.write_text("Flow Duration,Flow Packets/s,Label\n9,9,BENIGN\n")
+                return frame
+
+            with patch("src.train_api_model.pd.read_csv", side_effect=replace_after_read):
+                train_and_save(training, model)
+            self.assertEqual(joblib.load(model)["training_sha256"], hashlib.sha256(original).hexdigest())
