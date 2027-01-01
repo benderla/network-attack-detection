@@ -54,3 +54,7 @@ training-file hash. It does not establish production performance.
 The default `requirements.txt` uses the pinned CI lock and excludes Pillow and notebook tools. For the network API, use `requirements-api.txt` for the smaller runtime environment.
 
 Research and plotting dependencies are optional. Install `requirements-research.in` in a separate virtual environment when working with notebooks. These tools may install Pillow. Avoid processing untrusted images in that environment until the upstream advisory is resolved. See [the advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) and issue #8.
+
+## Integration validation
+
+Run the [synthetic scoring and monitoring demo](docs/synthetic-integration-validation.md) to produce a JSON report with labeled metrics and drift results. CI verifies the demo. Its results do not establish production performance.

@@ -1,3 +1,5 @@
+> The [synthetic integration demo](synthetic-integration-validation.md) evaluates a separate two-feature model using synthetic labels and a calibrated threshold. Its results do not validate the historical model or production performance.
+
 > Scope note: this card describes a historical 78-feature experiment. The API serves a separate two-feature artifact. The metrics below have not been verified for that artifact.
 
 # Model Card — Network Anomaly Detection Model
