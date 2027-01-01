@@ -7,7 +7,7 @@ FEATURES = ("Flow Duration", "Flow Packets/s")
 SCHEMA_VERSION = 1
 
 
-def load_trusted_model(path):
+def load_trusted_bundle(path):
     """Load only an artifact from a trusted source. Joblib uses pickle."""
     bundle = joblib.load(path)
     if not isinstance(bundle, dict) or bundle.get("schema_version") != SCHEMA_VERSION:
@@ -22,4 +22,8 @@ def load_trusted_model(path):
     check_is_fitted(model)
     if list(getattr(model, "feature_names_in_", [])) != list(FEATURES):
         raise ValueError("Model feature names do not match")
-    return model
+    return bundle
+
+
+def load_trusted_model(path):
+    return load_trusted_bundle(path)["model"]
