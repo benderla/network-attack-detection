@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from scripts.calibrate_threshold import calibrate
 from scripts.validation_metrics import classification_metrics
 from src.data_snapshot import snapshot, validate_csv_header
 from src.model_store import FEATURES, load_trusted_bundle
@@ -49,16 +50,20 @@ def evaluate(model_path, data_path, positive_label, threshold, calibration_hash=
         "training_sha256": training_hash,
         "positive_label": positive_label,
         "threshold": threshold,
+        "threshold_status": "manual; provenance unverified",
         "flag_rule": "anomaly_score < threshold",
         "rows": len(frame),
         "classification": metrics,
     }
 
 
-def evaluate_with_calibration(model_path, data_path, positive_label, calibration):
+def evaluate_with_calibration(model_path, data_path, positive_label, calibration, calibration_data):
     if (not isinstance(calibration, dict) or calibration.get("schema_version") != 1
             or calibration.get("scope") != "candidate only; approval required"):
         raise ValueError("Unsupported calibration report")
+    verified = calibrate(model_path, calibration_data, calibration["target_fpr"])
+    if calibration != verified:
+        raise ValueError("Calibration report does not match the model or calibration data")
     result = evaluate(model_path, data_path, positive_label, calibration["candidate_threshold"],
                       calibration.get("data_sha256"))
     if (calibration.get("model_sha256") != result["model_sha256"]
@@ -83,12 +88,15 @@ def main():
                            help="Threshold selected on separate calibration data")
     threshold.add_argument("--calibration-report", type=Path,
                            help="Candidate report from scripts.calibrate_threshold")
+    parser.add_argument("--calibration-data", type=Path, help="Original benign calibration CSV for verification")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if bool(args.calibration_report) != bool(args.calibration_data):
+        parser.error("--calibration-report and --calibration-data must be used together")
     try:
         if args.calibration_report:
             calibration = json.loads(args.calibration_report.read_text(encoding="utf-8"))
-            report = evaluate_with_calibration(args.trusted_model, args.data, args.positive_label, calibration)
+            report = evaluate_with_calibration(args.trusted_model, args.data, args.positive_label, calibration, args.calibration_data)
         else:
             report = evaluate(args.trusted_model, args.data, args.positive_label, args.threshold)
         with args.output.open("x", encoding="utf-8") as target:
