@@ -22,3 +22,7 @@ The service runs inside a Docker container to ensure reproducible environments a
 
 5. Monitoring and Evaluation
 Model performance is evaluated using precision/recall metrics and anomaly score distribution analysis.
+
+## Verified integration scope
+
+The [synthetic validation demo](synthetic-integration-validation.md) connects the two-feature API to the external monitoring CLI in a test process. It does not deploy a dashboard, alerts or retraining.
