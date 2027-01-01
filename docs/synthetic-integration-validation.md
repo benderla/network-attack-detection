@@ -4,7 +4,7 @@ This demo trains a trusted two-feature model on synthetic benign flows, scores s
 
 ## Run
 
-Use Python 3.12. Install `requirements.txt` in one virtual environment. Check out [ML Model Monitoring](https://github.com/benderla/ml-model-monitoring) at `ccd017bc9918e1649f0baf40eaa26e468a7a0f01` and install its `requirements-ci.txt` in a second virtual environment.
+Use Python 3.12. Install `requirements.txt` in one virtual environment. Check out [ML Model Monitoring](https://github.com/benderla/ml-model-monitoring) at `49aa584308afa005b03b269a10642ed203f6adbe` and install its `requirements-ci.txt` in a second virtual environment.
 
 ```bash
 python -m scripts.run_validation_demo --monitoring-repo /path/to/monitoring --monitor-python /path/to/monitor-venv/bin/python --output validation-report.json
@@ -41,4 +41,4 @@ policy still require approval from the operating team. Historical scripts
 and notebook outputs are exploratory. Their in-sample scores do not
 establish holdout performance. The synthetic integration requires
 [monitoring PR 12](https://github.com/benderla/ml-model-monitoring/pull/12)
-to land first.
+to land first. The workflow pins the merged main commit.
