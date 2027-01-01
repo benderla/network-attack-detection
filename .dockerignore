@@ -6,3 +6,5 @@ __pycache__
 outputs
 artifacts
 docs
+data/
+.env

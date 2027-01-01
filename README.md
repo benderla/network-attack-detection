@@ -71,3 +71,19 @@ If deployed in production:
 * Docker
 
 ---
+
+
+## Run and test the API
+
+Install `requirements-api.txt` plus `pytest` and `httpx`, then run
+`python -m pytest -q`. Tests use synthetic data.
+
+The health endpoint does not require training data. The first valid prediction
+trains and caches the existing two-feature model per process. Set
+`NETWORK_TRAINING_DATA` to a CSV with `Flow Duration` and `Flow Packets/s`
+columns. Without it, the API looks for `data/raw.csv` and returns 503 if the
+file is unavailable or invalid. Keep private data outside the repository.
+
+For Docker, build with `docker build -t network-attack-detection .` and mount
+the CSV read-only at `/app/data/raw.csv` when starting the container. The
+image does not include training data.
