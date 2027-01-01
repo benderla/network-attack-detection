@@ -24,13 +24,16 @@ class CalibrationTests(unittest.TestCase):
             self.assertNotEqual(report["data_sha256"], report["training_sha256"])
             holdout = root / "holdout.csv"
             holdout.write_text(header + "3,4,BENIGN\n900,900,ATTACK\n")
-            result = evaluate_with_calibration(model, holdout, "ATTACK", report)
+            result = evaluate_with_calibration(model, holdout, "ATTACK", report, calibration)
             self.assertEqual(result["threshold"], report["candidate_threshold"])
+            edited = dict(report, candidate_threshold=report["candidate_threshold"] + 1)
+            with self.assertRaises(ValueError):
+                evaluate_with_calibration(model, holdout, "ATTACK", edited, calibration)
             altered = dict(report, model_sha256="0" * 64)
             with self.assertRaisesRegex(ValueError, "match the model"):
-                evaluate_with_calibration(model, holdout, "ATTACK", altered)
+                evaluate_with_calibration(model, holdout, "ATTACK", altered, calibration)
             with self.assertRaisesRegex(ValueError, "calibration"):
-                evaluate_with_calibration(model, calibration, "ATTACK", report)
+                evaluate_with_calibration(model, calibration, "ATTACK", report, calibration)
             with self.assertRaisesRegex(ValueError, "training"):
                 calibrate(model, training, 0.1)
             with self.assertRaisesRegex(ValueError, "(?i)target"):
