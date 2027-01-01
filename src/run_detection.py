@@ -1,3 +1,5 @@
+"""Legacy exploratory example. This fits and scores the same mixed-label data. Results are in-sample and cannot establish detection quality."""
+
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
