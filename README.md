@@ -1,89 +1,49 @@
-# Network Attack Detection — End-to-End ML System
+# Network Attack Detection
 
-This project builds and deploys an anomaly detection system for identifying suspicious network behavior using real-world traffic data (~700K flow records from the CIC-IDS2017 dataset).
+This project explores network-flow anomaly detection with Isolation Forest.
+It includes research notebooks, training scripts and a two-feature FastAPI
+serving example. An anomaly score is a signal for review, not a confirmed attack.
 
----
+## Run the API
 
-## Why This Matters
+Use Python 3.12. Install the pinned runtime dependencies with
+`python -m pip install -r requirements-api.txt`.
 
-* Network traffic is highly imbalanced — attacks are rare but high impact
-* False negatives are costly; false positives create alert fatigue
-* Most ML work stops at modeling — this system goes end-to-end
+Create a model from a trusted CSV with `Flow Duration` and `Flow Packets/s`
+columns. If a `Label` column is present, only `BENIGN` rows are used.
 
----
+```bash
+mkdir -p models
+python -m src.train_api_model --data /path/to/trusted.csv --output models/network-model.joblib
+NETWORK_MODEL_PATH=models/network-model.joblib uvicorn src.api:app
+```
 
-## System Architecture
+The output cannot overwrite an existing file. The API loads the model at
+startup. Restart the service to load a replacement. Only load trusted
+joblib files. Deserializing an untrusted file can execute code.
 
-Dataset → Feature Engineering → Model → API → Monitoring → Alert → Retrain
+- `GET /health` checks process liveness.
+- `GET /ready` returns 503 until a compatible model is loaded.
+- `POST /predict?duration=15&packet_rate=25` returns an anomaly score.
 
----
+For Docker Compose, point `NETWORK_MODEL_FILE` to the absolute path of the
+trusted artifact. The file is mounted read-only.
 
-## What This System Does
+```bash
+NETWORK_MODEL_FILE="$PWD/models/network-model.joblib" docker compose up --build
+```
 
-* Isolation Forest anomaly detection
-* Feature engineering on network flows
-* Threshold tuning using PR curve
-* FastAPI inference service
-* Docker-ready deployment
+## Verify
 
----
+Install `requirements-ci.txt` and run `python -m pytest -q`. Tests create
+synthetic models. CI also builds the container. No real dataset is included.
 
-## Key Results
+## Research and limits
 
-| Method           | Precision | Recall | F1 Score |
-| ---------------- | --------- | ------ | -------- |
-| Isolation Forest | 0.64      | 0.69   | 0.66     |
+The notebooks and scripts contain separate experiments. Historical results in
+the model card describe a broader feature set. They have not been verified
+for the two-feature serving model. Evaluate the exact artifact on held-out
+labeled data before making performance claims.
 
----
-
-## Production Simulation
-
-If deployed in production:
-
-* Ingestion: batch network flow data every hour
-* Inference: API or batch scoring
-* Monitoring: daily drift detection using statistical tests
-* Alerting: trigger investigation when drift or anomaly spikes detected
-* Retraining: update model based on new labeled data
-
----
-
-## Failure Scenario
-
-* Issue: excessive anomalies detected → alert fatigue
-* Root Cause: threshold too sensitive
-* Fix: recalibrated threshold using precision-recall curve
-
----
-
-## Limitations
-
-* Unsupervised model may flag benign anomalies
-* Static threshold (not adaptive)
-* No real-time pipeline
-
----
-
-## Tech Stack
-
-* Python, scikit-learn
-* FastAPI
-* Docker
-
----
-
-
-## Run and test the API
-
-Install `requirements-api.txt` plus `pytest` and `httpx`, then run
-`python -m pytest -q`. Tests use synthetic data.
-
-The health endpoint does not require training data. The first valid prediction
-trains and caches the existing two-feature model per process. Set
-`NETWORK_TRAINING_DATA` to a CSV with `Flow Duration` and `Flow Packets/s`
-columns. Without it, the API looks for `data/raw.csv` and returns 503 if the
-file is unavailable or invalid. Keep private data outside the repository.
-
-For Docker, build with `docker build -t network-attack-detection .` and mount
-the CSV read-only at `/app/data/raw.csv` when starting the container. The
-image does not include training data.
+The training artifact records its feature schema, scikit-learn version and
+training-file hash. It does not establish production performance.

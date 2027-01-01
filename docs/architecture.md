@@ -1,3 +1,5 @@
+> Scope note: this is the proposed end-to-end architecture. The current API serves a two-feature model. Monitoring and retraining are not automated by this service.
+
 # ML Platform Architecture
 
 This project demonstrates a lightweight machine learning platform for detecting anomalous network traffic.

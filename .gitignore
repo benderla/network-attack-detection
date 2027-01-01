@@ -1,9 +1,2 @@
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-venv/
-.env
-data/
-*.csv
-*.pcap
-*.zip
+
+models/
