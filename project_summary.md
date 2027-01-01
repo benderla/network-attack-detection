@@ -1,3 +1,5 @@
+> This summary describes the historical research workflow. The current two-feature API has separate [synthetic integration validation](docs/synthetic-integration-validation.md). Real-world performance remains unverified.
+
 # Project Summary
 
 ## Objective
