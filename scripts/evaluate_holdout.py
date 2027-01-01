@@ -1,8 +1,12 @@
 """Evaluate a trusted model on separately labeled, user-provided flow data."""
 import argparse
+import csv
+import io
 import hashlib
 import json
 import math
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -12,22 +16,36 @@ from scripts.validation_metrics import classification_metrics
 from src.model_store import FEATURES, load_trusted_bundle
 
 
-def sha256(path):
-    with open(path, "rb") as source:
-        return hashlib.file_digest(source, "sha256").hexdigest()
+@contextmanager
+def snapshot(path):
+    """Hash the same bytes that will be read, even if the source is replaced."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as source, tempfile.TemporaryFile() as copy:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+            copy.write(chunk)
+        copy.seek(0)
+        yield copy, digest.hexdigest()
 
 
 def evaluate(model_path, data_path, positive_label, threshold):
     if not positive_label or positive_label == "BENIGN" or not math.isfinite(threshold):
         raise ValueError("Provide a distinct positive label and a finite threshold")
-    bundle = load_trusted_bundle(model_path)
-    data_hash = sha256(data_path)
-    training_hash = bundle.get("training_sha256")
-    if not isinstance(training_hash, str) or len(training_hash) != 64:
-        raise ValueError("Model must record its training SHA-256")
-    if data_hash == training_hash:
-        raise ValueError("Evaluation data is identical to the training file")
-    frame = pd.read_csv(data_path)
+    with snapshot(model_path) as (model_file, model_hash):
+        bundle = load_trusted_bundle(model_file)
+    with snapshot(data_path) as (data_file, data_hash):
+        training_hash = bundle.get("training_sha256")
+        if not isinstance(training_hash, str) or len(training_hash) != 64:
+            raise ValueError("Model must record its training SHA-256")
+        if data_hash == training_hash:
+            raise ValueError("Evaluation data is identical to the training file")
+        # Pandas renames duplicate headers, so check the original header first.
+        header = next(csv.reader(io.StringIO(data_file.readline().decode("utf-8-sig"))), [])
+        header = [name.strip() for name in header]
+        if len(header) != len(set(header)):
+            raise ValueError("CSV must contain unique column names")
+        data_file.seek(0)
+        frame = pd.read_csv(data_file)
     frame.columns = frame.columns.str.strip()
     if not frame.columns.is_unique or not set((*FEATURES, "Label")).issubset(frame.columns):
         raise ValueError("CSV must contain unique feature and Label columns")
@@ -44,7 +62,7 @@ def evaluate(model_path, data_path, positive_label, threshold):
     return {
         "schema_version": 1,
         "scope": "user-provided holdout; independence not verified",
-        "model_sha256": sha256(model_path),
+        "model_sha256": model_hash,
         "data_sha256": data_hash,
         "training_sha256": training_hash,
         "positive_label": positive_label,
