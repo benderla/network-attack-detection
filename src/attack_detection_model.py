@@ -95,7 +95,7 @@ model = IsolationForest(
     n_jobs=-1
 )
 
-model.fit(X_train)
+model.fit(X_train.loc[y_train == 0])
 
 
 # ## 6. Model Interpretation

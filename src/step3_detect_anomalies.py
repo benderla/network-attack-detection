@@ -1,3 +1,5 @@
+"""Legacy exploratory scoring on the training file. Results are in-sample and cannot establish detection quality."""
+
 import pandas as pd
 import numpy as np
 from joblib import load

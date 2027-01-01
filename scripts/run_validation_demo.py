@@ -78,16 +78,15 @@ def run_demo(monitoring_repo, monitor_python):
         write_csv(tmp / "current.csv", ["prediction"], [(v,) for _, v in current_scores])
         monitor = subprocess.run(
             [os.path.abspath(monitor_python), "monitor.py",
-             "--baseline", str(tmp / "baseline.csv"), "--input", str(tmp / "current.csv")],
+             "--baseline", str(tmp / "baseline.csv"), "--input", str(tmp / "current.csv"),
+             "--format", "json"],
             cwd=monitoring_repo, capture_output=True, text=True, check=True,
         )
-        lines = monitor.stdout.splitlines()
-        if "- Drift Detected: YES" in lines:
-            drift = True
-        elif "- Drift Detected: NO" in lines:
-            drift = False
-        else:
-            raise ValueError("Unrecognized monitoring CLI result")
+        monitor_result = json.loads(monitor.stdout)
+        if (monitor_result.get("schema_version") != 1
+                or not isinstance(monitor_result.get("drift_detected"), bool)):
+            raise ValueError("Unsupported monitoring JSON contract")
+        drift = monitor_result["drift_detected"]
 
     metrics = classification_metrics(current_scores, threshold)
     timings.sort()
@@ -104,7 +103,7 @@ def run_demo(monitoring_repo, monitor_python):
         "flag_rule": "anomaly_score < calibrated threshold",
         "classification": metrics,
         "drift_detected": drift,
-        "monitor_output": monitor.stdout,
+        "monitor_result": monitor_result,
         "testclient_p95_ms": round(timings[math.ceil(0.95 * len(timings)) - 1], 3),
     }
     return report

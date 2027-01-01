@@ -1,3 +1,5 @@
+"""Legacy exploratory training. The paired step3 scores the training file, so those scores are not holdout evidence. This script overwrites the legacy artifact. Use src.train_api_model for the API path."""
+
 import pandas as pd
 import numpy as np
 from sklearn.ensemble import IsolationForest

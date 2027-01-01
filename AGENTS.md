@@ -34,3 +34,10 @@ See `docs/agents/pocock-source.md` for the pinned upstream revision and installa
 
 - Reference the issue in the PR without auto-closing it when main verification is required.
 - Close the issue after the main checks pass. Record the exact commit and run link.
+
+## Workflow evidence
+
+Use the pull request template to record applicable skills, how they were
+applied, test commands and results, and separate Standards and Spec reviews.
+Record native invocation only when a trace exists. Label retrospective
+red/green checks as retrospective. Record missing evidence and blockers.
