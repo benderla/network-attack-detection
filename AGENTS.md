@@ -17,7 +17,7 @@ Use a single domain context. See `docs/agents/domain.md`.
 ## Workflow
 
 - Read the README and relevant existing docs before changing anything.
-- Read the applicable `.agents/skills/<name>/SKILL.md` and follow its process. Record which skills actually ran and any steps that could not run.
+- Read the applicable skill in `.agents/skills/` or at the pinned upstream source listed in `docs/agents/pocock-source.md`. Follow its process and record what actually ran.
 - Use `grill-with-docs` for unresolved design decisions, `to-spec` for agreed requirements, and `to-tickets` for small testable issues when those skills are available.
 - Use `implement`, `tdd`, and `code-review` for behavior changes. Agree on public test boundaries before writing tests. Use `diagnosing-bugs` for reproducible defects.
 - Use `pr` for pull request evidence and `handoff` for unfinished work. Use `retro` when reviewing a completed session.
