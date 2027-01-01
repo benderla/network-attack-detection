@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.validation_metrics import classification_metrics
+from scripts.validation_metrics import calibrate_threshold, classification_metrics
 
 
 class ValidationMetricsTests(unittest.TestCase):
@@ -24,3 +24,12 @@ class ValidationMetricsTests(unittest.TestCase):
 
     def test_zero_score_is_not_flagged(self):
         self.assertEqual(classification_metrics([(1, 0.0)])['counts']['fn'], 1)
+
+    def test_calibration_is_separate_and_uses_strict_threshold(self):
+        threshold = calibrate_threshold(range(100))
+        self.assertEqual(threshold, 5)
+        self.assertEqual(classification_metrics([(0, 4), (0, 5)], threshold)['counts']['fp'], 1)
+
+    def test_calibration_rejects_invalid_input(self):
+        with self.assertRaises(ValueError):
+            calibrate_threshold([float('nan')] * 20)
