@@ -9,12 +9,13 @@ import pandas as pd
 import sklearn
 from sklearn.ensemble import IsolationForest
 
-from src.data_snapshot import snapshot
+from src.data_snapshot import snapshot, validate_csv_header
 from src.model_store import FEATURES, SCHEMA_VERSION
 
 
 def train_and_save(data_path, output_path):
     with snapshot(data_path) as (data_file, data_hash):
+        validate_csv_header(data_file)
         data = pd.read_csv(data_file)
     data.columns = data.columns.str.strip()
     if "Label" in data:
