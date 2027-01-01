@@ -46,3 +46,15 @@ class HoldoutTests(unittest.TestCase):
             holdout.write_text("Flow Duration,Flow Packets/s,Label\n1,2,BENIGN\ninf,3,ATTACK\n")
             with self.assertRaisesRegex(ValueError, "finite"):
                 evaluate(model, holdout, "ATTACK", 0.0)
+
+    def test_duplicate_headers_are_rejected_before_pandas_renames_them(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            training = root / "train.csv"
+            training.write_text("Flow Duration,Flow Packets/s,Label\n1,2,BENIGN\n2,3,BENIGN\n")
+            model = root / "model.joblib"
+            train_and_save(training, model)
+            holdout = root / "holdout.csv"
+            holdout.write_text("Flow Duration, Flow Duration,Flow Packets/s,Label\n1,2,3,BENIGN\n4,5,6,ATTACK\n")
+            with self.assertRaisesRegex(ValueError, "unique column"):
+                evaluate(model, holdout, "ATTACK", 0.0)
