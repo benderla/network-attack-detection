@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from scripts.validation_metrics import classification_metrics
+from scripts.validation_metrics import calibrate_threshold, classification_metrics
 
 
 def write_csv(path, fields, rows):
@@ -41,6 +41,7 @@ def run_demo(monitoring_repo, monitor_python):
         return (max(1, rng.gauss(1000, 80)), max(1, rng.gauss(20, 2)))
 
     training = [(*normal(), "BENIGN") for _ in range(300)]
+    calibration = [(*normal(), 0) for _ in range(200)]
     baseline = [(*normal(), 0) for _ in range(120)]
     current = [(*normal(), 0) for _ in range(80)]
     current += [(1000000 + i * 1000, 1000 + i, 1) for i in range(20)]
@@ -68,6 +69,8 @@ def run_demo(monitoring_repo, monitor_python):
                         scored.append((label, value))
                     return scored
 
+                calibration_scores = score(calibration)
+                threshold = calibrate_threshold([v for _, v in calibration_scores])
                 baseline_scores = score(baseline)
                 current_scores = score(current)
 
@@ -86,7 +89,7 @@ def run_demo(monitoring_repo, monitor_python):
         else:
             raise ValueError("Unrecognized monitoring CLI result")
 
-    metrics = classification_metrics(current_scores)
+    metrics = classification_metrics(current_scores, threshold)
     timings.sort()
     report = {
         "scope": "synthetic integration only",
@@ -96,7 +99,9 @@ def run_demo(monitoring_repo, monitor_python):
         "training_rows": len(training),
         "baseline_rows": len(baseline),
         "evaluation_rows": len(current),
-        "flag_rule": "anomaly_score < 0",
+        "calibration_rows": len(calibration),
+        "threshold": threshold,
+        "flag_rule": "anomaly_score < calibrated threshold",
         "classification": metrics,
         "drift_detected": drift,
         "monitor_output": monitor.stdout,
