@@ -1,7 +1,5 @@
 """Evaluate a trusted model on separately labeled, user-provided flow data."""
 import argparse
-import csv
-import io
 import json
 import math
 from pathlib import Path
@@ -10,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.validation_metrics import classification_metrics
-from src.data_snapshot import snapshot
+from src.data_snapshot import snapshot, validate_csv_header
 from src.model_store import FEATURES, load_trusted_bundle
 
 
@@ -26,12 +24,7 @@ def evaluate(model_path, data_path, positive_label, threshold):
             raise ValueError("Model must record its training SHA-256")
         if data_hash == training_hash:
             raise ValueError("Evaluation data is identical to the training file")
-        # Pandas renames duplicate headers, so check the original header first.
-        header = next(csv.reader(io.StringIO(data_file.readline().decode("utf-8-sig"))), [])
-        header = [name.strip() for name in header]
-        if len(header) != len(set(header)):
-            raise ValueError("CSV must contain unique column names")
-        data_file.seek(0)
+        validate_csv_header(data_file)
         frame = pd.read_csv(data_file)
     frame.columns = frame.columns.str.strip()
     if not frame.columns.is_unique or not set((*FEATURES, "Label")).issubset(frame.columns):
