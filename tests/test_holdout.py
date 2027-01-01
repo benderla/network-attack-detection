@@ -64,6 +64,7 @@ class HoldoutTests(unittest.TestCase):
         from unittest.mock import patch
         import joblib
         import pandas as pd
+        from sklearn.ensemble import IsolationForest
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -72,6 +73,12 @@ class HoldoutTests(unittest.TestCase):
             training.write_bytes(original)
             model = root / "model.joblib"
             read_csv = pd.read_csv
+            fit = IsolationForest.fit
+            fitted_rows = []
+
+            def record_fit(model, features, *args, **kwargs):
+                fitted_rows.extend(features.to_numpy().tolist())
+                return fit(model, features, *args, **kwargs)
 
             def replace_after_read(source, *args, **kwargs):
                 frame = read_csv(source, *args, **kwargs)
@@ -79,5 +86,40 @@ class HoldoutTests(unittest.TestCase):
                 return frame
 
             with patch("src.train_api_model.pd.read_csv", side_effect=replace_after_read):
-                train_and_save(training, model)
+                with patch.object(IsolationForest, "fit", new=record_fit):
+                    train_and_save(training, model)
+            self.assertEqual(fitted_rows, [[1, 2], [2, 3]])
             self.assertEqual(joblib.load(model)["training_sha256"], hashlib.sha256(original).hexdigest())
+
+    def test_training_rejects_duplicate_headers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            training = root / "train.csv"
+            for header in (
+                "Flow Duration,Flow Duration,Flow Packets/s,Label",
+                "Flow Duration, Flow Duration,Flow Packets/s,Label",
+                "Flow Duration,Flow Packets/s,Label, Label",
+            ):
+                with self.subTest(header=header):
+                    training.write_text(header + "\n1,9,2,BENIGN\n2,8,3,BENIGN\n")
+                    with self.assertRaisesRegex(ValueError, "unique column"):
+                        train_and_save(training, root / "model.joblib")
+
+    def test_training_uses_only_benign_labeled_rows(self):
+        from unittest.mock import patch
+        from sklearn.ensemble import IsolationForest
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            training = root / "train.csv"
+            training.write_text("Flow Duration,Flow Packets/s,Label\n1,2,BENIGN\n2,3,BENIGN\n900,800,ATTACK\n")
+            fit = IsolationForest.fit
+            fitted_rows = []
+
+            def record_fit(model, features, *args, **kwargs):
+                fitted_rows.extend(features.to_numpy().tolist())
+                return fit(model, features, *args, **kwargs)
+
+            with patch.object(IsolationForest, "fit", new=record_fit):
+                train_and_save(training, root / "model.joblib")
+            self.assertEqual(fitted_rows, [[1, 2], [2, 3]])
