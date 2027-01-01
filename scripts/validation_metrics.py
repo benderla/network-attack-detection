@@ -1,12 +1,21 @@
 import math
 
 
-def classification_metrics(rows):
+def calibrate_threshold(scores, fraction=0.05):
+    values = sorted(scores)
+    if len(values) < 20 or not 0 < fraction < 1 or not all(map(math.isfinite, values)):
+        raise ValueError("Expected at least 20 finite calibration scores and a valid fraction")
+    return values[math.floor(fraction * len(values))]
+
+
+def classification_metrics(rows, threshold=0.0):
+    if not math.isfinite(threshold):
+        raise ValueError("Expected a finite threshold")
     counts = dict(tp=0, fp=0, tn=0, fn=0)
     for label, score in rows:
         if label not in (0, 1) or not math.isfinite(score):
             raise ValueError("Expected binary labels and finite scores")
-        flagged = score < 0
+        flagged = score < threshold
         key = ("tp" if flagged else "fn") if label else ("fp" if flagged else "tn")
         counts[key] += 1
 
